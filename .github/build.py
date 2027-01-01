@@ -29,6 +29,14 @@ def build():
         date = git('log', '-1', '--format=%cs', '--', name)
         if date:
             ET.SubElement(url, 'lastmod').text = date
+    # Conference submissions link directly to this PDF across revisions.
+    paper = out / 'Chen_Hiring_Around_Tariffs.pdf'
+    if root != 'https://qingyu-chen.com/' or not paper.is_file():
+        raise RuntimeError('Keep https://qingyu-chen.com/Chen_Hiring_Around_Tariffs.pdf available.')
+    with paper.open('rb') as pdf:
+        if pdf.read(5) != b'%PDF-':
+            raise RuntimeError(f'{paper} must be a PDF.')
+
     ET.indent(urls)
     ET.ElementTree(urls).write(out / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
 
